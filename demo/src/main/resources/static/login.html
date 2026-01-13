@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Restaurant Management System - Login</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    /* Professional restaurant background */
+    background:
+      linear-gradient(rgba(0,0,0,0.65), rgba(0,0,0,0.65)),
+      url("https://images.unsplash.com/photo-1528605248644-14dd04022da1")
+      no-repeat center center / cover;
+}
+
+.container {
+    width: 90%;
+    max-width: 450px;
+    background: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+    overflow: hidden;
+}
+
+.header {
+    background: linear-gradient(135deg, #ff7a18 0%, #ff3d00 100%);
+    padding: 30px;
+    text-align: center;
+    color: white;
+}
+
+.header h1 {
+    font-size: 28px;
+    margin-bottom: 5px;
+    letter-spacing: 1px;
+}
+
+.header p {
+    font-size: 14px;
+    opacity: 0.9;
+}
+
+.content {
+    padding: 40px 30px;
+}
+
+h2 {
+    color: #333;
+    margin-bottom: 25px;
+    text-align: center;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    color: #333;
+    font-weight: 500;
+    font-size: 14px;
+}
+
+.form-group input,
+.form-group select {
+    width: 100%;
+    padding: 12px 15px;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+    outline: none;
+    border-color: #ff7a18;
+}
+
+.btn {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+    font-weight: 600;
+    background: linear-gradient(135deg, #ff7a18 0%, #ff3d00 100%);
+    color: white;
+    transition: all 0.3s;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(255, 122, 24, 0.4);
+}
+
+.link {
+    text-align: center;
+    margin-top: 18px;
+    color: #666;
+    font-size: 14px;
+}
+
+.link a {
+    color: #ff7a18;
+    text-decoration: none;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.link a:hover {
+    text-decoration: underline;
+}
+
+.message {
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    font-size: 14px;
+    display: none;
+}
+
+.message.success {
+    background: #d4edda;
+    color: #155724;
+}
+
+.message.error {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+.message.show {
+    display: block;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>RMS</h1>
+        <p>Restaurant Management System</p>
+    </div>
+
+    <div class="content">
+        <h2>Login</h2>
+
+        <div id="loginMessage" class="message"></div>
+
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="loginUsername">Username</label>
+                <input type="text" id="loginUsername" required>
+            </div>
+
+            <div class="form-group">
+                <label for="loginPassword">Password</label>
+                <input type="password" id="loginPassword" required>
+            </div>
+
+            <div class="form-group">
+                <label for="loginRole">Login As</label>
+                <select id="loginRole" required>
+                    <option value="">Select Role</option>
+                    <option value="customer">Customer</option>
+                    <option value="chef">Chef</option>
+                    <option value="admin">Admin</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn">Login</button>
+        </form>
+
+        <div class="link">
+            New customer? <a onclick="window.location.href='signup.html'">Create Account</a>
+        </div>
+        <div class="link">
+            <a onclick="window.location.href='home.html'">← Back to Home</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    const API_URL = 'http://localhost:8081';
+
+    function showMessage(elementId, message, type) {
+        const messageEl = document.getElementById(elementId);
+        messageEl.textContent = message;
+        messageEl.className = `message ${type} show`;
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const loginData = {
+            username: loginUsername.value,
+            password: loginPassword.value,
+            role: loginRole.value
+        };
+
+        try {
+            const response = await fetch(`${API_URL}/login`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(loginData)
+            });
+
+            const result = (await response.text()).trim();
+
+            if (/^\d+$/.test(result)) {
+                showMessage('loginMessage', 'Login successful! Redirecting...', 'success');
+
+                // ❌ DO NOT clear everything
+                // localStorage.clear();
+
+                // ✅ Store consistently
+                localStorage.setItem("customerId", result);
+                localStorage.setItem("role", loginData.role);
+
+                setTimeout(() => {
+                    if (loginData.role === "admin") {
+                        window.location.href = `admin.html?id=${result}`;
+                    } else if (loginData.role === "chef") {
+                        window.location.href = `chef.html?id=${result}`;
+                    } else {
+                        window.location.href = `customer.html?id=${result}`;
+                    }
+                }, 800);
+
+            } else {
+                showMessage('loginMessage', result, 'error');
+            }
+        } catch (error) {
+            showMessage('loginMessage', 'Server error. Please try again.', 'error');
+            console.error(error);
+        }
+    });
+</script>
+
+</body>
+</html>
